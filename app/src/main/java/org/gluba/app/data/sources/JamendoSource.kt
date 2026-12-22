@@ -2,8 +2,6 @@ package org.gluba.app.data.sources
 
 import android.net.Uri
 import android.text.Html
-import java.net.HttpURLConnection
-import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.gluba.app.domain.search.*
@@ -20,26 +18,7 @@ class JamendoSource(private val clientId: String) : MusicSource {
             .appendQueryParameter("limit", "30")
             .appendQueryParameter(if (query.type == SearchType.SONG) "namesearch" else "search", query.text)
             .build().toString()
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = 8_000
-        connection.readTimeout = 8_000
-        connection.instanceFollowRedirects = false
-        val body = try {
-            check(connection.responseCode == HttpURLConnection.HTTP_OK) { "Request refused" }
-            connection.inputStream.bufferedReader().use { reader ->
-                val text = StringBuilder()
-                val buffer = CharArray(8_192)
-                while (true) {
-                    val count = reader.read(buffer)
-                    if (count < 0) break
-                    text.append(buffer, 0, count)
-                    check(text.length <= 1_000_000) { "Reply too large" }
-                }
-                text.toString()
-            }
-        } finally {
-            connection.disconnect()
-        }
+        val body = httpGet(url)
         val json = JSONObject(body)
         // Jamendo reports API errors inside a successful HTTP reply.
         check(json.getJSONObject("headers").getString("status") == "success")

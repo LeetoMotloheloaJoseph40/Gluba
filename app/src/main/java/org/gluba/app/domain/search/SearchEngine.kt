@@ -11,6 +11,7 @@ data class Track(
     val licenceUrl: String,
     val pageUrl: String,
     val downloadUrl: String?, // null unless the artist allows downloading
+    val storeOnly: Boolean = false, // true: a shop page, not free streaming
 )
 
 interface MusicSource {
@@ -34,7 +35,7 @@ class SearchEngine(private val sources: List<MusicSource>, private val timeoutMs
             }
         }.awaitAll()
         val tracks = replies.flatMap { it.second.orEmpty() }
-            .distinctBy { "${it.artist}|${it.title}".lowercase() }
+            .distinctBy { "${it.source}|${it.artist}|${it.title}".lowercase() }
             .sortedByDescending {
                 val field = when (query.type) {
                     SearchType.SONG -> it.title

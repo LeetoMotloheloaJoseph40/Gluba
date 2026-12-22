@@ -11,8 +11,8 @@ android {
         applicationId = "org.gluba.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 4
+        versionName = "0.3.0"
         buildConfigField("String", "JAMENDO_CLIENT_ID", "\"${System.getenv("JAMENDO_CLIENT_ID").orEmpty().trim()}\"")
     }
     buildFeatures { compose = true; buildConfig = true }

@@ -8,6 +8,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import org.gluba.app.BuildConfig
+import org.gluba.app.data.sources.AppleSource
 import org.gluba.app.data.sources.JamendoSource
 import org.gluba.app.domain.search.*
 
@@ -19,7 +20,7 @@ sealed interface SearchState {
 }
 
 class SearchViewModel : ViewModel() {
-    private val engine = SearchEngine(listOf(JamendoSource(BuildConfig.JAMENDO_CLIENT_ID)))
+    private val engine = SearchEngine(listOf(AppleSource(), JamendoSource(BuildConfig.JAMENDO_CLIENT_ID)))
     private val cache = mutableMapOf<SearchQuery, SearchOutcome>() // memory only, this session
     private val limiter = RateLimiter(maxRequests = 10, windowMs = 60_000)
     private var job: Job? = null

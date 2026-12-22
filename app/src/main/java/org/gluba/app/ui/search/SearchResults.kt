@@ -25,12 +25,9 @@ fun LazyListScope.searchResults(state: SearchState) {
         is SearchState.Done -> {
             val outcome = state.outcome
             item {
-                val message = when {
-                    outcome.failedSources.isNotEmpty() ->
-                        "Couldn’t reach ${outcome.failedSources.joinToString()}. Check your connection and search again."
-                    outcome.tracks.isEmpty() -> "No matches on Jamendo. Try a shorter or different search."
-                    else -> "${outcome.tracks.size} results from Jamendo"
-                }
+                val failed = outcome.failedSources.joinToString()
+                val found = if (outcome.tracks.isEmpty()) "No matches." else "${outcome.tracks.size} results"
+                val message = if (failed.isEmpty()) found else "$found Couldn’t reach $failed. Search again."
                 Text(message, Modifier.padding(vertical = 16.dp))
             }
             items(outcome.tracks) { TrackRow(it) }
@@ -46,11 +43,17 @@ private fun TrackRow(track: Track) {
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
         Text(track.title, fontWeight = FontWeight.Bold)
         Text("${track.artist}, ${track.album.ifBlank { "single" }}")
-        Text(if (track.downloadUrl != null) "Streaming and download" else "Streaming only")
-        Row {
-            TextButton(onClick = { open(track.pageUrl) }) { Text("Listen on ${track.source}") }
-            track.downloadUrl?.let { TextButton(onClick = { open(it) }) { Text("Download") } }
+        Text(
+            when {
+                track.storeOnly -> "Apple store page, not a free stream or download"
+                track.downloadUrl != null -> "Streaming and download"
+                else -> "Streaming only"
+            },
+        )
+        TextButton(onClick = { open(track.pageUrl) }) {
+            Text(if (track.storeOnly) "View on Apple" else "Listen on ${track.source}")
         }
+        track.downloadUrl?.let { TextButton(onClick = { open(it) }) { Text("Download") } }
         if (track.licenceUrl.isNotBlank()) {
             TextButton(onClick = { open(track.licenceUrl) }) { Text("Licence terms") }
         }
