@@ -6,7 +6,7 @@ data class SearchQuery(val text: String, val type: SearchType) {
     companion object {
         /** Returns null for blank input; trims and collapses whitespace. */
         fun from(raw: String, type: SearchType): SearchQuery? {
-            val clean = raw.trim().replace(Regex("\\s+"), " ")
+            val clean = raw.trim().replace(Regex("\\s+"), " ").take(100)
             return if (clean.isEmpty()) null else SearchQuery(clean, type)
         }
     }
